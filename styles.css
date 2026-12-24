@@ -1,0 +1,1803 @@
+/* ============================ 主题色 ============================
+   默认绿色；body 上挂 br-theme-pink / -yellow / -blue 就整套换掉。
+   卡片里所有原本写死绿色的地方都改成这几个变量 */
+body {
+	--br-accent: #00B856;          /* 主色：AI 标、钉住、开关激活、强调 */
+	--br-accent-rgb: 0, 184, 86;   /* 主色 RGB，用来拼 rgba() */
+	--br-accent-soft: #e7f4ea;     /* 词性胶囊底色（浅色主题） */
+	--br-accent-text: #1a7f37;     /* 词性胶囊文字（浅色主题） */
+	--br-accent-lite: #5fc98a;     /* 词性胶囊文字（深色主题） */
+}
+body.br-theme-pink {
+	--br-accent: #E4568F; --br-accent-rgb: 228, 86, 143;
+	--br-accent-soft: #fdeaf1; --br-accent-text: #b02a5f; --br-accent-lite: #f094b6;
+}
+body.br-theme-yellow {
+	--br-accent: #E8A200; --br-accent-rgb: 232, 162, 0;
+	--br-accent-soft: #fdf4dd; --br-accent-text: #8a6100; --br-accent-lite: #f0cc66;
+}
+body.br-theme-blue {
+	--br-accent: #2F7CE0; --br-accent-rgb: 47, 124, 224;
+	--br-accent-soft: #e8f1fd; --br-accent-text: #1b5aa8; --br-accent-lite: #7fb2ee;
+}
+
+/* 卡片正文字号缩放系数：设置里的「卡片字体大小」写这个变量 */
+:root { --br-fs: 1; }
+
+/* ============================================================
+   Asterisk —— 卡片视觉
+   ============================================================ */
+
+/* 卡片自己带 theme-light / theme-dark（设置里的「卡片明暗」）：
+   颜色变量按那套明暗取，正文色也要跟着那套走 —— 否则在浅色仓库里强制深色卡片时，
+   文字还是从 body 继承来的深色字，深底深字就看不见了 */
+.br-popup,
+.br-mini,
+.br-menu,
+.br-form-pick {
+	color: var(--text-normal);
+}
+
+.br-popup {
+	position: fixed;
+	z-index: 9999;
+	width: 500px;
+	max-width: min(92vw, 660px);
+	background: var(--background-primary, #fff);
+	border: none;
+	border-radius: 12px;
+	box-shadow: 0 10px 34px rgba(0, 0, 0, 0.20), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+	font-size: 14px;
+	line-height: 1.6;
+	overflow: hidden;
+	user-select: text;
+	/* 卡片里统一的虚线（小节之间的分隔线都用它）：小杠 4.5px、间隔 3px，
+	   浏览器自带的 dashed 小杠约 3px 且不能调，所以用渐变画 */
+	--br-dash: repeating-linear-gradient(
+		to right,
+		color-mix(in srgb, var(--background-modifier-border, #dcdcdc) 96%, var(--text-normal, #333)) 0 4.5px,
+		transparent 4.5px 7.5px
+	);
+}
+
+/* 弹窗与小条内的按钮统一无边框、无底色
+   （Obsidian 默认样式是 button:not(.clickable-icon)，特异性 0,1,1，故此处加 !important） */
+.br-popup button,
+.br-mini button {
+	border: none !important;
+	box-shadow: none !important;
+	background-color: transparent !important;
+}
+
+.br-popup .br-toggle:hover,
+.br-popup .br-icon-btn:hover,
+.br-mini .br-mini-btn:hover {
+	background-color: var(--background-modifier-hover, rgba(0, 0, 0, 0.07)) !important;
+}
+
+/* ---------- 顶部工具条 ---------- */
+
+.br-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	row-gap: 4px;
+	flex-wrap: wrap;
+	padding: 8px 10px 8px 14px;
+	cursor: grab;
+}
+
+.br-bar:active { cursor: grabbing; }
+.br-bar-left { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1 1 auto; }
+
+.br-brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	flex: 0 0 auto;
+	color: var(--text-muted, #7a7a7a);
+	margin-right: 3px;
+}
+
+/* logo 右边的字标（brand-name.png 的 brush 字形）：颜色由 JS 按主题上色 */
+/* 离线时字标跟 logo 一起变灰 */
+.br-popup.is-offline .br-brand-name { filter: grayscale(1); opacity: 0.45; }
+.br-brand svg { display: block; }
+.br-brand img:not(.br-brand-name) { display: block; width: 16px; height: 16px; }   /* 左上角 logo 稍大一点 */
+.br-brand img.br-brand-name { display: block; width: auto; height: 20.5px; }   /* 字标：按高度等比 */
+
+/* 离线：左上角 logo 也变灰（跟 AI 标一致，联网自动恢复） */
+.br-popup.is-offline .br-brand img {
+	filter: grayscale(1);
+	opacity: 0.45;
+}
+.br-popup.is-offline .br-brand { cursor: default; }
+
+/* 离线：「语境」「拆解」两个开关变灰且不能点（这两个功能都要联网） */
+.br-popup.is-offline .br-seg {
+	color: var(--text-faint, #a3a3a3);
+	opacity: 0.55;
+	cursor: default;
+	pointer-events: none;
+}
+/* 开关本身是「开」状态时也要灰（否则 .is-on 的绿色会把离线灰盖掉） */
+.br-popup.is-offline .br-seg.is-on,
+.br-popup.is-offline .br-seg:hover {
+	color: var(--text-faint, #a3a3a3);
+}
+
+.br-resize {
+	position: absolute;
+	z-index: 2;
+	color: var(--text-muted, #7a7a7a);
+	opacity: 0;
+	transition: opacity 0.15s ease;
+}
+
+/* 左边：只改宽度（对面那条边不动） */
+.br-resize-left {
+	left: 0;
+	top: 42px;
+	bottom: 22px;
+	width: 6px;
+	cursor: ew-resize;
+}
+
+/* 上边：只改高度 */
+.br-resize-top {
+	top: 0;
+	left: 14px;
+	right: 26px;
+	height: 6px;
+	cursor: ns-resize;
+}
+
+/* 另外三个角（右下角那个有可见标记，见 .br-resize-br） */
+.br-resize-tl {
+	left: 0;
+	top: 0;
+	width: 14px;
+	height: 14px;
+	cursor: nwse-resize;
+}
+
+.br-resize-tr {
+	right: 0;
+	top: 0;
+	width: 14px;
+	height: 14px;
+	cursor: nesw-resize;
+}
+
+.br-resize-bl {
+	left: 0;
+	bottom: 0;
+	width: 14px;
+	height: 14px;
+	cursor: nesw-resize;
+}
+
+/* 右边：只改宽度 */
+.br-resize-right {
+	right: 0;
+	top: 42px;
+	bottom: 22px;
+	width: 6px;
+	cursor: ew-resize;
+}
+
+/* 下边：只改高度 */
+.br-resize-bottom {
+	left: 14px;
+	right: 22px;
+	bottom: 0;
+	height: 6px;
+	cursor: ns-resize;
+}
+
+/* 右下角：宽高都能拉（不画角标了，靠光标提示） */
+.br-resize-br {
+	right: 2px;
+	bottom: 2px;
+	width: 18px;
+	height: 18px;
+	cursor: nwse-resize;
+}
+
+.br-popup.is-sized { display: flex; flex-direction: column; }
+.br-popup.is-sized .br-body { flex: 1 1 auto; min-height: 0; max-height: none; }
+.br-bar-right { display: flex; align-items: center; gap: 1px; flex: 0 0 auto; margin-left: auto; }
+
+.br-langpair {
+	font-size: 11px;
+	letter-spacing: 0.02em;
+	color: var(--text-faint, #a3a3a3);
+	white-space: nowrap;
+	/* 箭头的字形左右留白不对称，视觉上离「自动」更远：往左挪 2px 找平 */
+	margin-left: -2px;
+}
+
+.br-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 12px;
+	line-height: 1.6;
+	padding: 2px 7px;
+	border: none;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--text-faint, #a3a3a3);
+	cursor: pointer;
+	box-shadow: none;
+	height: auto;
+	white-space: nowrap;
+}
+
+.br-toggle:hover { background: var(--background-modifier-hover, rgba(0, 0, 0, 0.05)); }
+
+.br-toggle.is-on {
+	color: var(--interactive-accent, #4a7dff);
+	background: transparent;
+}
+
+.br-toggle.is-on:hover { background: var(--background-modifier-hover, rgba(0, 0, 0, 0.05)); }
+
+/* ---------- 内容区 ---------- */
+
+/* ---------- 最近查询历史条（钉住卡片时出现） ---------- */
+
+.br-hist {
+	display: flex;
+	align-items: center;
+	gap: 0;
+	flex: 0 0 auto;
+	color: var(--text-faint, #a3a3a3);
+	font-size: 13px;
+	cursor: default;
+	user-select: none;
+}
+
+.br-hist.is-hidden { display: none; }
+
+/* 钉住：左上角 logo 换成叉（点它关掉卡片） */
+.br-bar.is-pinned .br-brand { display: none; }
+.br-bar.is-pinned .br-brand-close { display: inline-flex; }
+
+.br-brand-close {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	height: 20px;
+	padding: 0 2px;
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	border-radius: 5px;
+	color: #999999;
+	cursor: pointer;
+}
+
+.br-brand-close:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover, rgba(0, 0, 0, 0.07));
+}
+
+/* 历史条出现时左块不抢空间：叉 + 历史条紧挨着停在左边 */
+.br-bar.is-hist .br-bar-left { flex: 0 0 auto; }
+
+.br-hist .br-icon-btn { padding: 2px 2px; }
+.br-hist .br-icon-btn svg { width: 20px; height: 20px; }
+
+.br-hist .br-icon-btn[disabled] { opacity: 0.3; cursor: default; }
+.br-hist .br-icon-btn[disabled]:hover { background: transparent; color: #999999; }
+
+.br-hist-label {
+	min-width: 30px;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.02em;
+}
+
+.br-body {
+	padding-bottom: 6px;
+	max-height: 48vh;
+	overflow-y: auto;
+	scrollbar-gutter: stable;   /* 位置一直预留：滚动条出现时不会把文字挤窄、不会跳 */
+}
+
+/* 原生滚动条：13px 宽 + 主题色滑块（占位由 scrollbar-gutter 预留） */
+.br-body::-webkit-scrollbar { width: 13px; height: 13px; }
+.br-body::-webkit-scrollbar-track { background: transparent; }
+.br-body::-webkit-scrollbar-thumb {
+	background: var(--background-modifier-border, rgba(0, 0, 0, 0.22));
+	border-radius: 6px;
+}
+.br-body::-webkit-scrollbar-thumb:hover { background: var(--text-faint, rgba(0, 0, 0, 0.35)); }
+
+.br-block {
+	position: relative;
+	padding: 8px 14px 8px;
+}
+
+/* 小节之间的分隔：虚线，而且左右各缩进 14px 与正文对齐，不顶到卡片两端 */
+.br-block + .br-block::before {
+	content: '';
+	position: absolute;
+	left: 14px;
+	right: 14px;
+	top: 0;
+	height: 1px;
+	background: var(--br-dash);
+}
+
+.br-block-text {
+	font-size: calc(13.5px * var(--br-fs, 1));   /* 译文等正文：跟着卡片字号缩放（原文本/解析各自另有规则） */
+	word-break: break-word;
+	white-space: pre-wrap;
+}
+
+.br-src-text {
+	font-size: calc(13.75px * var(--br-fs, 1));   /* 比翻译（14）小 0.25 号 */
+	line-height: 1.62;
+	color: var(--text-muted, #767676);
+	cursor: default;   /* 箭头：这块是"悬停看概要 / 点词朗读"的交互区，不是给你拖选的 */
+	/* 英文不强制两端对齐（词距会被拉开、显得生硬）：自然换行 + 让浏览器避开孤字和过短末行 */
+	text-wrap: pretty;
+	text-align: left;
+}
+
+.br-trans-text {
+	font-size: calc(14px * var(--br-fs, 1));   /* 比原文(13.5)略大、比原来的 14.5 略小 */
+	line-height: 1.65;
+	color: var(--text-normal);
+	text-align: justify;   /* 中文两端对齐，右边缘齐平 */
+	text-justify: inter-ideograph;
+}
+
+.br-explain-text {
+	font-size: calc(13.5px * var(--br-fs, 1));
+	line-height: 1.68;
+	color: var(--text-muted, #6b6b6b);
+}
+
+/* ---------- 块下方图标行 ---------- */
+
+.br-actions {
+	display: flex;
+	align-items: center;
+	gap: 1px;
+	margin: 2px 0 0 -6px;
+}
+
+.br-svg { display: inline-flex; align-items: center; }
+.br-svg svg { display: block; }
+
+.br-icon-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	padding: 4px;
+	margin: 0;
+	color: #999999;
+	cursor: pointer;
+	border-radius: 5px;
+	line-height: 1;
+	height: auto;
+}
+
+.br-icon-btn:hover {
+	background: var(--background-modifier-hover, rgba(0, 0, 0, 0.07));
+	color: var(--text-normal);
+}
+
+/* 提高特异性压过主题的 button:not(.clickable-icon) */
+.br-popup .br-icon-btn { color: #999999; }
+.br-popup .br-icon-btn:hover { color: var(--text-normal); }
+.br-popup .br-icon-lang { color: #b3b3b3; }
+.br-popup .br-icon-lang:hover { color: var(--text-muted, #8a8a8a); }
+.br-popup .br-icon-lang.is-on { color: var(--text-normal); }
+.br-popup .br-icon-lang.is-on:hover { color: var(--text-normal); }
+/* 中英对照图标里那个"文"字：跟着卡片主题色走（A 和箭头仍是图标自身的颜色） */
+.br-popup .br-icon-lang .br-lang-cn { fill: var(--br-accent); opacity: 1; }
+.br-popup .br-icon-pin { color: #999999; }
+.br-popup .br-icon-pin:hover { color: var(--text-normal); }
+.br-popup .br-icon-pin.is-on { color: var(--br-accent); background: transparent; }
+.br-popup .br-icon-pin.is-on:hover { color: var(--br-accent); }
+.br-popup .br-icon-note { color: #999999; }
+.br-popup .br-icon-note:hover { color: var(--text-normal); }
+
+/* ---------- AI 标签（语境翻译） ---------- */
+
+.br-label {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	margin-bottom: 3px;
+	color: var(--interactive-accent, #4a7dff);
+}
+
+.br-label-text {
+	/* 小节标题（语境翻译 / 句子拆解）：比正文（13.5px）大 0.25px，并跟着卡片字号一起缩放 */
+	font-size: calc(13.75px * var(--br-fs, 1));
+	font-weight: 500;
+}
+
+/* ---------- 快速翻译小标 ---------- */
+
+.br-chip-row { margin-bottom: 3px; }
+
+.br-chip {
+	display: inline-block;
+	font-size: calc(10.5px * var(--br-fs, 1));
+	line-height: 1.6;
+	padding: 0 6px;
+	border-radius: 4px;
+	background: var(--background-modifier-border, #eee);
+	color: var(--text-faint, #999);
+}
+
+/* ---------- 状态 ---------- */
+
+.br-loading { font-size: calc(13px * var(--br-fs, 1))px; color: var(--text-faint, #a3a3a3); }
+
+.br-error { font-size: calc(13px * var(--br-fs, 1))px; color: var(--text-error, #c0392b); word-break: break-word; }
+
+.br-hint { margin-top: 4px; font-size: calc(12px * var(--br-fs, 1))px; color: var(--text-faint, #a3a3a3); }
+
+/* ---------- 单词卡片 ---------- */
+
+.br-word-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	font-size: calc(16px * var(--br-fs, 1));   /* 所查词的词头：16px 基准，配 1.05 倍率就是 16.8px */
+	line-height: 1.4;
+	color: var(--text-normal);
+	margin-bottom: 7px;   /* 词头与下一行（音标行 / 词性胶囊）的间距 */
+	word-break: break-word;
+}
+
+/* 词头文字 + 考试标签（悬停区就这一块，行尾空白不算） */
+.br-word-hover { display: inline-flex; align-items: center; flex-wrap: wrap; min-width: 0; }
+
+.br-word-phon {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.4em;
+	margin-bottom: 7px;
+	margin-left: 0;   /* 跟词头、成分、释义各行左对齐 */
+	/* 音标行固定大小：不跟卡片字号缩放（缩放会让长音标换行）*/
+	font-size: 12.5px;
+}
+
+/* 「美 /…/ 🔊」这样一个整体：换行时整组一起走，不会把「英」单独甩在行尾 */
+.br-phon-pair {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
+	white-space: nowrap;
+}
+
+/* 行内尺寸都用 em：缩这一行的 font-size 就全跟着缩，不会把「英」挤到第二行 */
+.br-phon-label { font-size: 0.88em; color: var(--text-faint, #a3a3a3); }
+.br-body .br-word-phon .br-icon-btn { padding: 4px; }
+.br-body .br-word-phon .br-icon-btn svg { width: 16px; height: 16px; }   /* 压过正文图标的统一缩放：音标行的图标固定 16px */
+
+.br-phonetic {
+	font-family: var(--font-monospace, monospace);
+	font-size: 1em;
+	color: var(--text-muted, #7a7a7a);
+}
+
+/* 词头下面没有音标行时（短语 / 词组卡片），词性胶囊直接顶着 7px 的间距，
+   看起来会比单词卡片里的「词头 → 音标行」紧：用 padding 补上音标行自带的那段
+   行内留白（用 margin 会被父元素的边距折叠吃掉，补了也看不出来） */
+.br-word-def { display: block; }
+.br-word-def.br-no-phon { padding-top: 4.5px; }
+
+.br-pos-line {
+	display: flex;
+	align-items: center;
+	flex-wrap: nowrap;   /* 一行放不下时：右边灰字截断成省略号，不换行 */
+	gap: 6px;
+	margin-bottom: 3px;
+}
+
+.br-pos-pill {
+	flex: 0 1 auto;
+	min-width: 0;
+	max-width: 100%;
+	font-size: calc(11px * var(--br-fs, 1));
+	line-height: 1.7;
+	padding: 1px 9px;
+	border-radius: 999px;
+	background: var(--br-accent-soft);
+	color: var(--br-accent-text);
+	font-weight: 500;
+	/* 胶囊只占一行：放不下就截成省略号（完整内容悬停看） */
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* 深色主题：同样的绿，换成低亮度底 + 提亮字色 */
+.br-scheme-dark .br-pos-pill {
+	background: rgba(var(--br-accent-rgb), 0.18);
+	color: var(--br-accent-lite);
+}
+
+.br-pos-en {
+	font-size: calc(10px * var(--br-fs, 1));
+	font-family: var(--font-monospace, monospace);
+	color: var(--text-faint, #ababab);
+	white-space: nowrap;
+	/* 一行放不下就截成省略号（跟考试标签一个逻辑），完整内容悬停看 */
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* 胶囊里的英文词性缩写：小一点、淡一点 */
+.br-pos-abbr {
+	font-size: calc(9.5px * var(--br-fs, 1));
+	opacity: 0.7;
+	margin-left: 1px;
+}
+
+/* 短语 / 词组卡片：朗读和复制单独占一行，位置和上下间距都跟单词卡片的音标行一样
+   （左对齐；上面 7px 由词头的下边距给，下面 7px 是它自己的下边距） */
+.br-phrase-acts {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 1px;
+	margin: 0 0 7px -4px;
+}
+
+/* 卡片正文里的图标（朗读 / 复制 / 翻译 / 刷新…）跟着卡片字号一起缩放。
+   图标 SVG 的原生尺寸不一（16 / 17 / 15），这里按各自基准乘系数，保持原来的相对大小。
+   顶栏（.br-bar）的按钮不在此列 —— 那些保持固定大小 */
+.br-body .br-icon-btn svg {
+	width: calc(16px * var(--br-fs, 1));
+	height: calc(16px * var(--br-fs, 1));
+}
+.br-body .br-refresh svg {
+	width: calc(15px * var(--br-fs, 1));
+	height: calc(15px * var(--br-fs, 1));
+}
+.br-body .br-refresh {
+	width: calc(22px * var(--br-fs, 1));
+	height: calc(22px * var(--br-fs, 1));
+}
+
+/* 单词右边的考试标签：每个标签一个小圆角框（考研 / 六级 …） */
+.br-tag-row {
+	display: inline-flex;
+	flex-wrap: nowrap;      /* 只占第一行：放不下由 JS 截断成省略号 */
+	align-items: center;
+	gap: 3px;
+	margin-left: 14px;
+	min-width: 0;
+	overflow: hidden;
+	vertical-align: middle;
+}
+
+.br-tag-more { padding: 0 3px; }
+
+.br-tag {
+	font-size: calc(8.5px * var(--br-fs, 1));   /* 考试标签：小一号、淡一点，跟着卡片字号缩放 */
+	opacity: 0.9;
+	font-weight: 400;
+	line-height: 1.5;
+	padding: 0 5px;
+	border: 1px solid color-mix(in srgb, var(--text-faint, #a3a3a3) 40%, transparent);
+	border-radius: 5px;
+	color: var(--text-faint, #a3a3a3);
+	white-space: nowrap;
+}
+
+.br-block-word .br-block-text,
+.br-block-explain .br-block-text {
+	padding-right: 0;
+}
+
+.br-meaning {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	font-size: calc(13.5px * var(--br-fs, 1));   /* 中文释义：比之前小一号 */
+	line-height: 1.6;
+	color: var(--text-normal);
+}
+
+.br-meaning-text { flex: 1 1 auto; min-width: 0; }
+
+/* 中文翻译的朗读 / 复制：贴在这一行最右 */
+.br-meaning-actions {
+	display: inline-flex;
+	align-items: center;
+	flex: 0 0 auto;
+	position: relative;
+	top: -1px;
+}
+
+/* 词典（分段释义）模式：胶囊在 .br-sense 里，行内留白比"独立词性行"多 2px，
+   往上拉回 2px，跟有音标行 / 独立词性行时的间距一致（实测 9px → 7px） */
+.br-meaning.br-senses { margin-top: -2px; }
+
+/* 词典（有道）按词性分段：a. / n. 各一行，绿标签 + 释义。
+   跟「搭配 / 近义词」那几行一致：内容从标签后面开始，换行回到最左边 */
+.br-senses-list { display: block; }
+
+.br-sense {
+	display: block;
+	margin-bottom: 2px;
+}
+
+.br-sense .br-pos-pill {
+	display: inline-block;
+	margin-right: 7px;
+	vertical-align: middle;
+}
+
+/* 分段释义的文字：胶囊是 vertical-align: middle（按西文 x-height 算），中文墨迹
+   中心比它高约 1.5px，往下压这点就完全居中了（实测胶囊中心 − 文字中心 = 1.51px） */
+.br-sense-text { display: inline; position: relative; top: 1.5px; }
+
+/* 栏目标签那一行：标签自己占一行，内容整段从下一行开始（左缘对齐卡片） */
+.br-label-line {
+	display: block;
+}
+
+.br-label-line .br-sec-label {
+	display: block;
+	width: fit-content;
+	margin-right: 0;
+	margin-bottom: 3px;
+}
+
+.br-label-body { display: block; }
+
+/* 卡片小栏目名（搭配 / 近义词 / 词根 / 易混 / 提示）：
+   不用主题的粗体色（有些主题是红的），改成跟随主题的中性灰 */
+.br-popup .br-sec-label {
+	/* 跟考试标签同一种样子（细边 + 小字），但带一层浅底色 */
+	display: inline-block;
+	padding: 0 5px;
+	margin-right: 7px;
+	border: 1px solid color-mix(in srgb, var(--text-faint, #a3a3a3) 40%, transparent);
+	border-radius: 5px;
+	background: color-mix(in srgb, var(--text-faint, #a3a3a3) 8%, transparent);   /* 比考试标签多一层很浅的底 */
+	font-size: calc(11px * var(--br-fs, 1));   /* 比考试标签稍大一点，跟着卡片字号缩放 */
+	font-weight: 400;
+	line-height: 1.5;
+	/* 字色比考试标签稍深一点（在 faint 和 muted 之间取中间偏深） */
+	color: color-mix(in srgb, var(--text-muted, #6b6b6b) 78%, var(--text-faint, #a3a3a3));
+	white-space: nowrap;
+	vertical-align: middle;
+}
+
+/* 句子拆解里的小标题胶囊：垂直中心对上同行文字的中心
+   （实测差 1.4px @ 字号 1.05 → 0.12em，跟着卡片字号一起缩放） */
+.br-popup .br-structure-text .br-sec-label { transform: translateY(-0.12em); }
+
+/* 句子拆解里的粗体（主干标记）用主题绿，不跟主题的粗体色 */
+.br-popup .br-structure-text strong {
+	color: var(--br-accent);
+	font-weight: var(--bold-weight, 600);
+}
+
+/* 语境翻译里的粗体也用主题绿（跟句子拆解的标记保持一致） */
+.br-popup .br-explain-text strong {
+	color: var(--br-accent);
+	font-weight: var(--bold-weight, 600);
+}
+
+/* 例句里的本词：绿色加粗（跟卡片主题的强调绿一致）。
+   特异性要压过 .br-popup em 那条（否则会跟着主题斜体色走） */
+.br-popup .br-example-text .br-ex-hi {
+	font-style: normal;
+	font-weight: var(--bold-weight, 600);
+	color: var(--br-accent);
+}
+
+/* 例句里跟在被标出单词后面的词性缩写，例如 (v.)：比例句小一点、淡一点 */
+.br-popup .br-example-text .br-ex-pos {
+	font-size: calc(11px * var(--br-fs, 1));
+	color: var(--text-faint, #a3a3a3);
+	margin-left: 2px;
+}
+
+/* 词头点击弹候选：给个手型 */
+.br-word-text { cursor: pointer; }
+
+/* 释义里的复制按钮：只跟文字对齐，不要被行高顶下去。
+   中文释义以汉字为主，图标中心对齐「汉字墨迹中心」比对齐行盒/基线更顺眼（-1px 微调） */
+.br-meaning .br-icon-btn {
+	vertical-align: middle;
+	margin-left: 2px;
+	position: relative;
+	top: -1px;
+}
+
+/* 不是独立单词（碎片、被换行切开的半截词）：这句不是释义，弱化显示 */
+.br-meaning.br-notword {
+	font-size: calc(12.5px * var(--br-fs, 1));
+	color: var(--text-faint, #a3a3a3);
+}
+
+
+
+.br-examples {
+	margin-top: 7px;
+	padding-top: 6px;
+	border-top: 1px dashed var(--background-modifier-border, #e8e8e8);
+}
+/* 上面还有"用法 / 搭配"那几行时：把这条虚线到第一条例句的距离，跟最后一条例句到
+   下一条虚线的距离拉平（原本 7px 对 13px，看着上紧下松） */
+.br-usage + .br-examples { padding-top: 9px; }
+.br-examples .br-example:last-child { margin-bottom: 2px; }
+
+/* 例句下面再接栏目（搭配 / 近义词 …）时：中间也画一条同样的虚线，间距也留开 */
+.br-examples + .br-label-line {
+	margin-top: 18px;
+	position: relative;
+}
+.br-examples + .br-label-line::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: -11px;
+	height: 1px;
+	background: var(--br-dash);
+}
+
+.br-example {
+	position: relative;
+	font-size: calc(12.5px * var(--br-fs, 1));
+	line-height: 1.55;
+	color: var(--text-muted, #7a7a7a);
+	padding: 2px 0 2px 10px;
+	margin-bottom: 5px;
+	word-break: break-word;
+}
+
+/* 左边那条竖条：悬停显示整句翻译，点击朗读整句 */
+.br-example-bar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 9px;
+	cursor: pointer;
+}
+
+.br-example-bar::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 2px;
+	border-radius: 1px;
+	background: var(--background-modifier-border, #e4e4e4);
+}
+
+.br-example-bar:hover::before { background: var(--interactive-accent, #4a7dff); }
+
+/* 句子本体：悬停到单词上查词、点击单词读这个词 */
+.br-example-text { cursor: default; }
+.br-example-text:hover { color: var(--text-normal); }
+
+/* 语境翻译块上方留一点呼吸空间 */
+.br-block-explain { padding-top: 10px; }
+
+/* ---------- AI 标与相关元素使用主题绿 ---------- */
+
+.br-label { color: var(--br-accent); }
+.br-toggle-ai.is-on { color: var(--br-accent); }
+
+/* ---------- ⋯ 下拉菜单 ---------- */
+
+.br-popup.menu-open { overflow: visible; }
+
+.br-menu {
+	position: absolute;
+	top: 40px;
+	right: 8px;
+	min-width: 236px;
+	padding: 5px;
+	background: var(--background-primary, #fff);
+	border: 1px solid var(--background-modifier-border, #e3e3e3);
+	border-radius: 10px;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+	z-index: 5;
+}
+
+.br-menu-item {
+	display: block;
+	width: 100%;
+	height: auto;
+	padding: 7px 10px;
+	border: none;
+	border-radius: 7px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-normal);
+	font-size: 13.5px;
+	line-height: 1.5;
+	text-align: left;
+	cursor: pointer;
+}
+
+.br-menu-item:hover { background: var(--background-modifier-hover, rgba(0, 0, 0, 0.06)); }
+
+.br-menu-item.is-disabled {
+	color: var(--text-faint, #b0b0b0);
+	cursor: default;
+}
+
+.br-menu-item.is-disabled:hover { background: transparent; }
+
+.br-menu-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 4px 10px;
+	font-size: 13.5px;
+}
+
+.br-menu-label {
+	color: var(--text-normal);
+	white-space: nowrap;
+}
+
+/* 「字号」那一行：滑条 + 右侧百分比 */
+.br-menu-row-slider { gap: 8px; }
+.br-menu-slider {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	flex: 1 1 auto;
+	min-width: 0;
+	justify-content: flex-end;
+}
+/* 滑条：轨道和圆点都用 input 自己的背景画，这样两者一定在同一条中线上
+   （浏览器/主题对原生 ::-webkit-slider-thumb 的纵向定位不可靠，会把圆点顶到轨道上面去） */
+.br-menu-slider input[type="range"] {
+	flex: 0 0 auto;
+	width: 108px;
+	height: 14px;
+	padding: 0;
+	margin: 0;
+	border: none !important;
+	box-shadow: none !important;
+	-webkit-appearance: none;
+	appearance: none;
+	cursor: pointer;
+	--knob-x: 7px;                                  /* 由 JS 按当前值写进来 */
+	--knob-ring: var(--text-faint, #b3b3b3);
+	background-color: transparent !important;
+	background-image:
+		/* 1) 空心圆点（最上层） */
+		radial-gradient(circle 6.5px at var(--knob-x) 50%,
+			var(--background-primary, #fff) 0 5px, var(--knob-ring) 5px 6.5px, rgba(0, 0, 0, 0) 6.6px),
+		/* 2) 圆点底下一点点投影 */
+		radial-gradient(circle 7.4px at var(--knob-x) 54%, rgba(0, 0, 0, 0.14) 0 100%, rgba(0, 0, 0, 0) 100%),
+		/* 3) 浅灰轨道（4px，竖直居中） */
+		linear-gradient(var(--background-modifier-border, #dcdcdc), var(--background-modifier-border, #dcdcdc));
+	background-size: 100% 100%, 100% 100%, 100% 4px;
+	background-position: 0 0, 0 0, 0 50%;
+	background-repeat: no-repeat;
+}
+.br-menu-slider input[type="range"]:hover { --knob-ring: var(--text-muted, #8a8a8a); }
+/* 原生轨道/把手全部隐形，只留可拖拽行为 */
+.br-menu-slider input[type="range"]::-webkit-slider-runnable-track {
+	height: 4px !important;
+	border-radius: 2px !important;
+	background: transparent !important;
+}
+.br-menu-slider input[type="range"]::-webkit-slider-thumb {
+	-webkit-appearance: none !important;
+	appearance: none !important;
+	width: 13px !important;
+	height: 13px !important;
+	margin-top: -4.5px !important;
+	border: none !important;
+	border-radius: 50% !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	outline: none !important;
+}
+.br-menu-slider input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: transparent; }
+.br-menu-slider input[type="range"]::-moz-range-thumb {
+	width: 13px; height: 13px; border: none; border-radius: 50%; background: transparent; box-shadow: none;
+}
+.br-menu-slider-val {
+	flex: 0 0 auto;
+	width: 3.1em;
+	text-align: right;
+	color: var(--text-faint, #a3a3a3);
+	font-variant-numeric: tabular-nums;
+}
+
+.br-menu-select {
+	flex: 0 0 auto;
+	width: 4.4em;   /* 固定宽度：菜单里几行的下拉左边缘对齐（跟 1.2x 那条一样） */
+	max-width: 124px;
+	height: auto;
+	padding: 2px 0 2px 4px;
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-muted, #7a7a7a);
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.br-menu-select:hover { color: var(--text-normal); }
+
+/* 中英对照：文 45% 淡化 + A/箭头 实色；关闭淡、开启深 */
+.br-icon-lang { color: var(--text-faint, #b3b3b3); }
+.br-icon-lang:hover { color: var(--text-muted, #8a8a8a); }
+.br-icon-lang.is-on { color: var(--text-normal); }
+.br-icon-lang.is-on:hover { color: var(--text-normal); }
+
+/* 钉住状态 */
+.br-icon-btn.is-on { color: var(--text-normal); }
+
+.br-popup .br-icon-btn.is-tagged {
+	width: auto;
+	gap: 3px;
+	padding: 4px 8px 4px 6px;
+}
+
+.br-icon-tag {
+	font-size: 11px;
+	line-height: 1;
+	letter-spacing: 0;
+}
+.br-popup.br-pinned { box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22); }
+.br-popup.br-pinned .br-bar { background: var(--background-secondary, #f6f6f6); }
+
+/* 钉住：激活时变品牌绿（与原版 IconPinActive 完全一致 var(--br-accent)） */
+.br-icon-pin { color: #999999; }
+.br-icon-pin:hover { color: var(--text-normal); }
+
+.br-icon-pin.is-on {
+	color: var(--br-accent);
+	background: transparent;
+}
+
+.br-icon-pin.is-on:hover { color: var(--br-accent); }
+
+/* ---------- 自绘提示气泡（黑底白字） ---------- */
+
+.br-tip {
+	position: fixed;
+	z-index: 10000;
+	max-width: 320px;
+	padding: 6px 10px;
+	border-radius: 8px;
+	background: #1f1f1f;
+	color: #fff;
+	font-size: 12.5px;
+	line-height: 1.5;
+	text-align: center;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+	pointer-events: none;
+	animation: br-tip-in 0.12s ease-out;
+}
+
+/* 原文里悬停单词的概要：左对齐，允许换行 */
+.br-tip-word {
+	text-align: left;
+	max-width: 280px;
+	white-space: normal;
+}
+
+/* 例句悬浮：中文翻译 + 点击朗读提示 */
+.br-tip-example {
+	text-align: left;
+	max-width: 300px;
+	white-space: normal;
+}
+
+.br-tip-zh { line-height: 1.55; }
+
+.br-tip-dim {
+	margin-top: 3px;
+	font-size: 11px;
+	color: #9a9a9a;
+}
+
+/* 概要第一行：词 / 音标 / 词性，用间距分区（词性前面留得更开一点） */
+.br-tip-head {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.br-tip-w { font-weight: var(--bold-weight, 600); }
+
+.br-tip-phon { color: var(--text-faint, #cfcfcf); }
+
+.br-tip-pos {
+	color: var(--text-faint, #cfcfcf);
+	margin-left: 8px;   /* 与音标之间再多留一点 */
+}
+
+.br-tip-mean { margin-top: 3px; }
+
+/* 点词朗读时在词上闪一下 */
+.br-word-hi {
+	position: fixed;
+	z-index: 10001;   /* 要盖在卡片（9999）上面，否则原文在卡片里，闪光看不见 */
+	border-radius: 3px;
+	background: var(--text-selection, rgba(120, 170, 255, 0.35));
+	pointer-events: none;
+	animation: br-word-hi 0.76s ease-out forwards;
+}
+
+@keyframes br-word-hi {
+	0% { opacity: 0.95; }
+	65% { opacity: 0.7; }
+	100% { opacity: 0; }
+}
+
+@keyframes br-tip-in {
+	from { opacity: 0; transform: translateY(-3px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 关闭自动弹窗时的两按钮小条 ---------- */
+
+.br-mini {
+	position: fixed;
+	z-index: 9998;
+	display: flex;
+	align-items: center;
+	padding: 3px 4px;
+	background: var(--background-primary, #fff);
+	border-radius: 10px;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.07);
+	animation: br-tip-in 0.12s ease-out;
+}
+
+.br-mini-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border: none;
+	border-radius: 7px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-normal);
+	cursor: pointer;
+}
+
+.br-mini-btn:hover { background: var(--background-modifier-hover, rgba(0, 0, 0, 0.07)); }
+
+.br-mini-sep {
+	width: 1px;
+	height: 16px;
+	margin: 0 3px;
+	background: var(--background-modifier-border, #e8e8e8);
+}
+
+/* ---------- 设置页顶部的双语介绍 ---------- */
+
+.br-intro {
+	margin-bottom: 6px;
+	padding: 14px 16px 10px;
+	border-radius: 10px;
+	background: var(--background-secondary, #f6f6f6);
+}
+
+.br-intro h2 {
+	margin: 0 0 6px;
+	font-size: 1.15em;
+}
+
+.br-intro h4 {
+	margin: 12px 0 4px;
+	font-size: 0.95em;
+	opacity: 0.85;
+}
+
+.br-intro-lead {
+	margin: 0;
+	line-height: 1.6;
+	color: var(--text-muted, #6b6b6b);
+}
+
+.br-intro-list {
+	margin: 0;
+	padding-left: 20px;
+	line-height: 1.75;
+	color: var(--text-muted, #6b6b6b);
+}
+
+.br-intro-list li { margin-bottom: 2px; }
+
+/* ---------- 设置页的软提示框 ---------- */
+
+.br-warn {
+	margin: -6px 0 10px;
+	padding: 9px 12px;
+	border-radius: 8px;
+	border-left: 3px solid var(--text-warning, #e0a800);
+	background: var(--background-secondary, #f6f6f6);
+	font-size: 12.5px;
+	line-height: 1.6;
+	color: var(--text-muted, #6b6b6b);
+}
+
+/* ---------- 设置页（分块卡片） ---------- */
+
+.br-settings .setting-item {
+	/* Obsidian 1.13 起每条设置本身就是一张灰底圆角卡片（默认 padding 16px）：
+	   只把上下收紧，左右留白必须跟原生一致，否则文字会贴到卡片边上 */
+	padding: 9px 16px;
+}
+.br-settings .setting-item-info { margin-right: 12px; }
+.br-settings .setting-item-name { font-size: 13.5px; }
+.br-settings .setting-item-description {
+	font-size: 11.8px;
+	line-height: 1.55;
+	color: var(--text-faint, #999);
+	margin-top: 2px;
+}
+
+/* 顶部：图标 + 名字 + 一句话 + 热键 */
+.br-set-hero {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 13px 15px 12px;
+	margin-bottom: 14px;
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--br-accent, #00B856) 7%, var(--background-secondary, #f6f6f6));
+	border: 1px solid color-mix(in srgb, var(--br-accent, #00B856) 20%, var(--background-modifier-border, #e5e5e5));
+}
+.br-set-mark {
+	width: 34px;
+	height: 34px;
+	flex: 0 0 auto;
+	border-radius: 9px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--background-primary, #fff);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--br-accent, #00B856) 22%, transparent);
+	cursor: pointer;   /* 点它展开 / 收起详细介绍 */
+	transition: box-shadow 0.15s ease, transform 0.12s ease;
+	align-self: center;   /* 在「字标 + 一句话」这一整块里垂直居中，别在下方留一块空白 */
+}
+.br-set-mark:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--br-accent, #00B856) 34%, transparent); }
+.br-set-mark:active { transform: scale(0.95); }
+.br-set-mark:focus-visible { outline: 2px solid color-mix(in srgb, var(--br-accent, #00B856) 55%, transparent); outline-offset: 2px; }
+.br-set-mark img { width: 20px; height: 20px; object-fit: contain; }
+.br-set-hero-box { flex: 1 1 220px; min-width: 0; }
+.br-set-hero-line { display: flex; align-items: center; gap: 7px; }
+.br-set-hero-name { display: inline-flex; align-items: center; min-height: 20px; }
+.br-set-hero-name-img { display: block; height: 19px; width: auto; min-width: 46px; }   /* 图还没算好时先占住位置，避免文字位置跳 */
+.br-set-hero-name-text { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
+.br-set-hero-ver { font-size: 11px; color: var(--text-faint, #999); }
+.br-set-hero-dot { font-size: 11px; color: var(--text-faint, #999); }
+.br-set-hero-author { font-size: 11px; color: var(--text-muted, #6b6b6b); }
+/* 一句话 + 总开关提示排一行，窄了自动折到第二行 */
+.br-set-hero-tagline {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 5px 9px;
+	margin-top: 3px;
+}
+.br-set-hero-tag { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--text-muted, #6b6b6b); }
+.br-set-chip {
+	font-size: 11px;
+	padding: 1px 8px;
+	border-radius: 999px;
+	color: var(--text-muted, #6b6b6b);
+	background: var(--background-primary, #fff);
+	border: 1px solid color-mix(in srgb, var(--background-modifier-border, #e5e5e5) 80%, transparent);
+}
+
+/* 折叠：怎么用 / 能做什么 */
+.br-set-how { flex: 1 1 100%; margin-top: 2px; }
+.br-set-how > summary,
+.br-set-adv > details > summary {
+	cursor: pointer;
+	list-style: none;
+	user-select: none;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	font-size: 12.5px;
+	color: var(--text-muted, #6b6b6b);
+}
+/* 「怎么用 · 能做什么」：收起时整块不占地方 —— 它 flex-basis 是 100%，
+   只要还留在流里就会在 hero 底部多出整整一行（约 13px 的死空白，用户会看出"下方空"）；
+   展开时它是内容的小标题，而且只是标签 —— 开合由左上角 logo 管，点它没用 */
+.br-set-how:not([open]) { display: none; }
+.br-set-how:not([open]) > summary { display: none; }
+.br-set-how:not([open]) .br-set-how-body { display: none; }   /* 兜底：summary 隐藏后 Chromium 不再自动收正文 */
+.br-set-how > summary { cursor: default; pointer-events: none; }
+/* 小三角只留给「接入点（高级）」那块；「怎么用」这行只是标签，不要 ▼ */
+.br-set-how > summary::before { content: none; }
+.br-set-how > summary::marker { content: ''; }
+/* 开合提示：收起时在顶部那行（比作者/版本再淡一档、小半号）；展开时移进标题行里 */
+.br-set-hero-how { font-size: 10.5px; color: var(--text-faint, #999); }
+.br-set-how > summary .br-set-how-hint { font-size: 11.5px; color: var(--text-faint, #999); font-weight: 400; }
+.br-set-how > summary::-webkit-details-marker,
+.br-set-adv > details > summary::-webkit-details-marker { display: none; }
+.br-set-adv > details > summary::before {
+	content: '▸';
+	display: inline-block;
+	font-size: 10px;
+	color: var(--text-faint, #999);
+	transition: transform 0.15s ease;
+}
+.br-set-adv > details[open] > summary::before { transform: rotate(90deg); }
+.br-set-how-body { padding: 6px 0 2px 16px; }
+.br-set-how-lead { margin: 0 0 6px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted, #6b6b6b); }
+.br-set-how-body h5 { margin: 10px 0 4px; font-size: 12px; font-weight: 600; color: var(--text-muted, #6b6b6b); }
+.br-set-list { margin: 0; padding-left: 18px; font-size: 12.3px; line-height: 1.7; color: var(--text-muted, #6b6b6b); }
+.br-set-list li { margin-bottom: 2px; }
+
+/* 分区卡 */
+.br-set-sec {
+	/* 每条设置已经是一张卡了，这里不再套第二层卡（会变成三层盒子、边距叠加） */
+	border: none;
+	background: none;
+	padding: 0;
+	margin: 0 0 12px;
+}
+.br-set-head {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 6px 16px 8px;   /* 跟下方设置项的文字左边缘对齐（原生设置项左右各留 16px） */
+	border-bottom: none;
+}
+.br-set-title { font-size: 13.5px; font-weight: 650; }
+.br-set-hint {
+	margin-left: auto;
+	font-size: 11.2px;
+	color: var(--text-faint, #999);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.br-set-body { padding-bottom: 2px; }
+.br-set-note {
+	margin: 4px 16px 10px;
+	padding: 7px 10px;
+	border-radius: 8px;
+	font-size: 11.8px;
+	line-height: 1.6;
+	color: var(--text-muted, #6b6b6b);
+	background: var(--background-secondary, #f6f6f6);
+}
+.br-set-sub {
+	margin: 16px 16px 4px;
+	padding-top: 8px;
+	font-size: 11.5px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	color: var(--text-muted, #6b6b6b);
+	border-top: 1px dashed var(--background-modifier-border, #e5e5e5);
+}
+.br-set-sub:first-child { margin-top: 4px; padding-top: 0; border-top: none; }
+/* 高级折叠块 */
+.br-set-adv { padding: 0; overflow: visible; }
+.br-set-adv > details > summary { padding: 6px 16px 8px; font-size: 13.5px; }
+.br-set-adv > details[open] > summary { border-bottom: none; }
+.br-set-adv .br-set-body { padding: 0 0 2px; }
+
+/* 单词的用法说明 / 句子结构 */
+.br-usage {
+	margin-top: 5px;
+	font-size: calc(12.5px * var(--br-fs, 1));
+	line-height: 1.6;
+	color: var(--text-muted, #6b6b6b);
+}
+
+.br-structure-text {
+	font-size: calc(13px * var(--br-fs, 1));
+	line-height: 1.75;
+	color: var(--text-muted, #6b6b6b);
+	white-space: pre-wrap;
+}
+
+/* 结构分析开关已改为与语境翻译同款（.br-toggle.br-toggle-ai），无需单独配色 */
+
+/* 记笔记图标：灰度对齐「固定卡片」 */
+.br-icon-note { color: #999999; }
+.br-icon-note:hover { color: var(--text-normal); }
+
+/* 顶部左侧：目标语言下拉（看起来像标签，点开能选） */
+.br-lang-wrap {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+}
+
+.br-lang-select {
+	appearance: none;
+	-webkit-appearance: none;
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	padding: 0;
+	margin: 0;
+	height: auto;
+	font-size: 11.5px;
+	line-height: 1.6;
+	color: var(--text-faint, #a3a3a3);
+	cursor: pointer;
+	max-width: 120px;
+}
+
+.br-lang-select:hover { color: var(--text-muted, #7a7a7a); }
+.br-popup .br-lang-select { color: var(--text-faint, #a3a3a3); }
+.br-popup .br-lang-select:hover { color: var(--text-muted, #7a7a7a); }
+
+/* 顶部开关：关=灰、开=AI 绿（加前缀压过主题的 button 规则） */
+.br-popup .br-toggle {
+	color: var(--text-faint, #a3a3a3);
+	background-color: transparent;
+}
+
+.br-popup .br-toggle:hover {
+	color: var(--text-muted, #7a7a7a);
+	background-color: var(--background-modifier-hover, rgba(0, 0, 0, 0.06));
+}
+
+.br-popup .br-toggle-ai.is-on,
+.br-popup .br-toggle-ai.is-on:hover {
+	color: var(--br-accent);
+	background-color: transparent;
+}
+
+/* ---------- AI 功能组：一个 AI 标 + 两个独立开关 ---------- */
+
+.br-ai-group {
+	display: inline-flex;
+	align-items: center;
+	padding: 1px 3px;
+	border-radius: 999px;
+	/* 极浅的底：跟随主题文字色，明暗主题都合适 */
+	background-color: rgba(127, 127, 127, 0.07);
+	background-color: color-mix(in srgb, var(--text-normal) 5%, transparent);
+}
+
+.br-ai-mark {
+	display: inline-flex;
+	align-items: center;
+	margin: 0 3px 0 4px;
+	color: var(--br-accent);
+}
+
+/* 两个 AI 功能都关掉时，AI 标也跟着变灰 */
+.br-popup .br-ai-group.is-off .br-ai-mark { color: #999999; }
+/* 离线：AI 标变灰（AI 功能用不了），联网自动恢复 */
+.br-popup .br-ai-group.is-offline .br-ai-mark { color: #999999; }
+
+.br-popup .br-seg {
+	border: none;
+	background-color: transparent;
+	box-shadow: none;
+	padding: 1px 7px;
+	height: auto;
+	font-size: 11.5px;
+	line-height: 1.65;
+	border-radius: 999px;
+	color: var(--text-faint, #a3a3a3);
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.br-popup .br-seg:hover {
+	background-color: var(--background-modifier-border, rgba(0, 0, 0, 0.08));
+}
+
+.br-popup .br-seg.is-on { color: var(--br-accent); }
+
+.br-seg-sep {
+	width: 1px;
+	height: 11px;
+	background-color: var(--background-modifier-border, #ddd);
+	opacity: 0.8;
+}
+
+/* ---------- 出题风格选择弹窗 ---------- */
+
+.br-quiz-style {
+	padding: 9px 12px;
+	margin-bottom: 3px;
+	border-radius: 8px;
+	cursor: pointer;
+}
+
+.br-quiz-style:hover { background-color: var(--background-modifier-hover, rgba(0, 0, 0, 0.06)); }
+
+.br-quiz-style-name {
+	font-weight: 600;
+	margin-bottom: 2px;
+}
+
+.br-quiz-style-brief {
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--text-muted, #6b6b6b);
+}
+
+/* ---------- 出题弹窗：难度选择 ---------- */
+
+.br-quiz-diff {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 6px;
+}
+
+.br-quiz-diff-label {
+	font-size: 13px;
+	color: var(--text-muted, #6b6b6b);
+}
+
+.br-quiz-diff-wrap {
+	display: inline-flex;
+	gap: 4px;
+}
+
+.br-popup .br-quiz-diff-btn,
+.modal .br-quiz-diff-btn {
+	padding: 3px 14px;
+	font-size: 13px;
+	border-radius: 999px;
+	border: 1px solid var(--background-modifier-border, #ddd);
+	background-color: transparent;
+	box-shadow: none;
+	color: var(--text-muted, #7a7a7a);
+	cursor: pointer;
+	height: auto;
+}
+
+.br-quiz-diff-btn:hover { background-color: var(--background-modifier-hover, rgba(0, 0, 0, 0.06)); }
+
+.br-quiz-diff-btn.is-on {
+	color: var(--text-on-accent, #fff);
+	background-color: var(--interactive-accent, #4a7dff);
+	border-color: var(--interactive-accent, #4a7dff);
+}
+
+.br-quiz-diff-brief {
+	font-size: 12px;
+	line-height: 1.55;
+	color: var(--text-muted, #6b6b6b);
+	margin: 2px 0 8px;
+}
+
+.br-quiz-hint {
+	font-size: 12px;
+	color: var(--text-faint, #a3a3a3);
+	margin-bottom: 10px;
+}
+
+/* 卡片里的粗体 / 斜体跟随当前主题的定义 */
+.br-popup strong {
+	font-weight: var(--bold-weight, 600);
+	color: var(--br-accent);   /* 卡片里的粗体也统一用主题色（原来跟随主题的 markdown 粗体色） */
+}
+
+/* 卡片里的斜体（模型写的 *示例搭配* 之类）：按普通正文渲染 ——
+   用斜体/另一个颜色会跟上下文割裂，而且斜体的括号和正体的括号挨在一起很别扭 */
+.br-popup em {
+	font-style: normal;
+	color: inherit;
+}
+
+/* 粗体链接：颜色跟随主题的粗体色（普通链接不受影响）。
+   设置里的「加粗链接跟随粗体色」关掉时，body 上没有 br-boldlink-theme，这条就不生效 */
+body.br-boldlink-theme .cm-s-obsidian .cm-strong.cm-hmd-internal-link,
+body.br-boldlink-theme .cm-s-obsidian .cm-strong .cm-hmd-internal-link,
+body.br-boldlink-theme .markdown-rendered strong > a.internal-link,
+body.br-boldlink-theme .markdown-rendered strong a.internal-link,
+body.br-boldlink-theme .markdown-rendered strong .internal-link {
+	color: var(--bold-color, var(--link-color)) !important;
+}
+.br-form-pick {
+	position: fixed;
+	z-index: 10000;
+	min-width: 96px;
+	max-width: 240px;
+	padding: 3px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	background: var(--background-primary);
+	box-shadow: var(--shadow-s, 0 2px 8px rgba(0, 0, 0, 0.15));
+	font-size: 13px;
+	line-height: 1.3;
+}
+
+.br-form-item {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	padding: 4px 8px;
+	border-radius: 5px;
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.br-form-item:hover { background: var(--background-modifier-hover); }
+
+.br-form-name { font-weight: var(--bold-weight, 600); color: var(--text-normal); }
+
+.br-form-tag {
+	color: var(--text-faint);
+	font-size: 11px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* 小节标题行 + 刷新按钮（语境翻译 / 句子结构） */
+.br-block-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+.br-block-head .br-label { margin-bottom: 0; }
+/* 小节标题前那个 ✦ 图标也跟标题一起缩放（工具栏上那个 ✦ 不变） */
+.br-block-head .br-label .br-svg svg {
+	width: calc(18px * var(--br-fs, 1));
+	height: calc(18px * var(--br-fs, 1));
+}
+.br-refresh {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	border: none;
+	border-radius: 5px;
+	background: transparent;
+	box-shadow: none;
+	cursor: pointer;
+}
+/* 刷新图标的灰度跟复制 / 朗读图标一致（#999999，hover 同款） */
+.br-popup .br-refresh { color: #999999; }
+.br-popup .br-refresh:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
+.br-refresh.br-spinning svg { animation: br-spin 0.9s linear infinite; transform-origin: 50% 50%; }
+@keyframes br-spin { to { transform: rotate(360deg); } }
+
+/* 小条上的「翻译」被点后：图标转圈，等非 AI 的内容好了再换成卡片 */
+/* 用一条圆弧的 spinner 转：0.8s 一圈，灰一点，跟系统加载图那种一致 */
+.br-mini-btn.is-busy svg { animation: br-spin 0.8s linear infinite; transform-origin: 50% 50%; }
+.br-mini-btn.is-busy { cursor: default; color: var(--text-faint, #a3a3a3); }
+
+/* 卡片还没到"可以露面"的时候：先占好位置但不可见 */
+.br-popup.is-hidden { visibility: hidden; }
+
+/* ---------- 深色下的浮层：底色与阴影分开管 ----------
+   底色跟着「卡片明暗」走（卡片强制深色就把底压深）；
+   阴影 / 描边跟着 Obsidian 自己的明暗走 —— 浅色仓库里，哪怕卡片是深色底，
+   周围也用浅色那套轻阴影，不然浅色纸面上会压出一圈很重的黑。 */
+.br-scheme-dark .br-popup,
+.br-scheme-dark .br-mini,
+.br-scheme-dark .br-menu,
+.br-scheme-dark .br-form-pick {
+	background-color: color-mix(in srgb, var(--background-primary) 80%, #000000 20%);
+}
+
+/* 深色仓库：卡片底色和纸面几乎是同一个颜色，原来的 0.20 轻阴影压不出层次，
+   这里换一套"更深的外阴影 + 一圈浅描边"；提示气泡和下拉菜单本来就带边框，
+   只把阴影加深一点。 */
+.br-vault-dark .br-popup,
+.br-vault-dark .br-mini,
+.br-vault-dark .br-menu,
+.br-vault-dark .br-form-pick {
+	box-shadow:
+		0 14px 40px rgba(0, 0, 0, 0.62),
+		0 0 0 1px rgba(0, 0, 0, 0.55),
+		0 0 0 1px color-mix(in srgb, var(--text-normal) 16%, transparent);
+}
+
+.br-vault-dark .br-tip,
+.br-vault-dark .br-menu {
+	box-shadow:
+		0 10px 28px rgba(0, 0, 0, 0.6),
+		0 0 0 1px color-mix(in srgb, var(--text-normal) 14%, transparent);
+}
+
+
+/* 暗黑模式下考试标签再亮一点（深色底上 9px 小字太淡了）：去掉那层 0.9 的透明，
+   字色往正文色混 20%，描边也提一档；浅色主题不动 */
+.br-scheme-dark .br-tag {
+	opacity: 1;   /* 跟音标行的「英 / 美」一个颜色：不加亮、也不压透明度 */
+	color: var(--text-faint, #a3a3a3);
+	border-color: color-mix(in srgb, var(--text-faint, #a3a3a3) 43%, transparent);
+}
+
+/* ============ 设置页 · 最下面「请我喝咖啡」（打赏码） ============
+   两张收款码并排；窄了自动折成一列（不缩小，扫码要够大）。
+   图片没读好之前用 aspect-ratio 占住位置，读到再淡入，避免布局跳。 */
+.br-set-donate { margin-top: 18px; }
+
+/* 打赏胶囊按钮 —— 照着 Excalidraw 那个 "Buy me a coffee" 做的：
+   黑底白字、大圆角、图标在左、居中，悬停稍亮 */
+.br-donate-pill {
+	appearance: none;
+	-webkit-appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 9px;
+	margin: 2px 16px 6px;
+	padding: 11px 26px;
+	border: none;
+	border-radius: 999px;
+	background: #1a1a1a;
+	color: #ffffff;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.2;
+	cursor: pointer;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+	transition: background 140ms ease, transform 100ms ease, box-shadow 140ms ease;
+}
+.br-donate-pill:hover { background: #333333; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3); }
+.br-donate-pill:active { transform: translateY(1px); }
+.br-donate-pill.is-open { background: #333333; }
+.br-donate-pill-ico { display: inline-flex; align-items: center; flex: 0 0 auto; }
+.br-donate-pill-ico svg { display: block; }
+.br-donate-pill-text { letter-spacing: 0.01em; }
+/* 深色主题下按钮本来就是黑的：加一圈浅描边，免得糊在背景里 */
+.br-vault-dark .br-settings .br-donate-pill {
+	background: #2b2b2b;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.br-vault-dark .br-settings .br-donate-pill:hover { background: #3a3a3a; }
+
+/* 收款码区域：默认收起，点按钮才展开 */
+.br-set-donate-row.is-collapsed,
+.br-set-donate-hint.is-collapsed { display: none; }
+.br-set-donate-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	padding: 2px 16px 4px;
+}
+.br-set-donate-item {
+	/* 两张码等分可用宽度、跟着窗口变；basis 用 0 让它们严格各占一半，不会一大一小 */
+	flex: 1 1 0;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 12px 12px 10px;
+	border-radius: 12px;
+	background: var(--background-primary, #fff);
+	border: 1px solid var(--background-modifier-border, #e5e5e5);
+}
+.br-set-donate-img {
+	display: block;
+	/* 两张图都是 420×420 的正方形：宽度撑满卡片内边距，高度按 1:1 跟出来，
+	   两张永远一样大。上限 320px，免得超宽窗口里码大到没必要。 */
+	width: 100%;
+	max-width: 320px;
+	aspect-ratio: 1 / 1;
+	height: auto;
+	object-fit: contain;
+	border-radius: 8px;
+	background: #fff;   /* 码是白底：深色主题下别透出灰底，免得扫不出来 */
+	opacity: 0;
+	transition: opacity 140ms ease;
+}
+.br-set-donate-img.is-ready { opacity: 1; }
+.br-set-donate-cap {
+	font-size: 11.8px;
+	font-weight: 600;
+	color: var(--text-muted, #6b6b6b);
+	letter-spacing: 0.01em;
+}
+.br-set-donate-hint {
+	padding: 0 16px 6px;
+	font-size: 11px;
+	color: var(--text-faint, #999);
+	line-height: 1.5;
+}
+/* 深色：收款码本身是白底，外面那圈底色用库里的次级底色就够，别再混主题色 */
+.br-vault-dark .br-settings .br-set-donate-item { background: var(--background-secondary, #262626); }
+
+/* ============ 设置页 · 顶栏标签 ============
+   设置项太多，一页拉到底太长：hero 下面一条标签栏，切标签只切显示。
+   样式参照 Obsidian 自己的分段标签：底下一道细线，选中项有下划线，
+   横向放不下就折行（不横向滚动，免得手机上划不到右边的标签）。 */
+.br-set-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	padding: 0 8px;
+	margin: 0 0 12px;
+	border-bottom: 1px solid var(--background-modifier-border, #e5e5e5);
+}
+.br-set-tab {
+	appearance: none;
+	-webkit-appearance: none;
+	background: none;
+	box-shadow: none;
+	border: none;
+	border-radius: 6px 6px 0 0;
+	margin: 0 0 -1px;
+	padding: 7px 11px 8px;
+	font-size: 12.5px;
+	line-height: 1.35;
+	color: var(--text-muted, #6b6b6b);
+	cursor: pointer;
+	white-space: nowrap;
+	/* 未选中项的下边框跟标签栏那道线同色，视觉上是一条连续的线 */
+	border-bottom: 2px solid transparent;
+	transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+.br-set-tab:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover, rgba(0, 0, 0, 0.04));
+}
+.br-set-tab.is-on {
+	color: var(--br-accent, #00B856);
+	font-weight: 600;
+	border-bottom-color: var(--br-accent, #00B856);
+	background: none;
+}
+.br-set-tab:focus-visible { outline: 2px solid var(--br-accent, #00B856); outline-offset: -2px; }
+
+/* 打赏标签：咖啡杯挂在字左边，两者一起垂直居中 */
+.br-set-tab-donate {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+}
+.br-set-tab-ico {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	line-height: 1;
+}
+/* 咖啡杯图标跟着标签文字大小走（描边用 currentColor，选中时自动变成主题色） */
+.br-set-tab-ico svg { display: block; width: 17px; height: 17px; }
+
+/* 面板：只显示当前这一摊 */
+.br-set-pane { display: none; }
+.br-set-pane.is-active { display: block; }
+
+/* 版权行（打赏区最下面，很小很淡） */
+.br-set-copyright {
+	padding: 2px 16px 8px;
+	font-size: 10.5px;
+	line-height: 1.5;
+	color: var(--text-faint, #999);
+	opacity: 0.85;
+}

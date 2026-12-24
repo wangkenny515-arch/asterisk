@@ -1,0 +1,11 @@
+# —— 用户私有数据：绝不入库 ——
+data.json
+cache.json
+links.json
+_backups/
+*.zip
+.DS_Store
+
+# 本机构建产物
+__pycache__/
+*.pyc
