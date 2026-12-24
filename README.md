@@ -3,6 +3,13 @@
 选中一个词或一句话，弹出一张卡片：**原文与译文对照 + 结合上下文的 AI 讲解 + 长难句拆解 + 朗读**。
 查到的生词可以一键记成 Obsidian 笔记，自动链接出处文章与词根，在图谱里连成词汇网络。
 
+[![Release](https://img.shields.io/github/v/release/wangkenny515-arch/asterisk)](https://github.com/wangkenny515-arch/asterisk/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/wangkenny515-arch/asterisk/total)](https://github.com/wangkenny515-arch/asterisk/releases)
+
+> **来源：** https://github.com/wangkenny515-arch/asterisk · **最新版下载：** [Releases](https://github.com/wangkenny515-arch/asterisk/releases/latest)
+>
+> 这个插件**还没上 Obsidian 社区插件市场**，安装请按下面「一、安装」。
+
 ---
 
 ## ⚠️ 请从官方渠道获取（防伪说明）
