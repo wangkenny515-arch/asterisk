@@ -50,7 +50,7 @@ FORBIDDEN = [
     'cache.json',
     'links.json',
 ]
-FORBIDDEN_DIRS = ['_backups', '__pycache__', '.git']
+FORBIDDEN_DIRS = ['_backups', '__pycache__', '.git', '.github']
 FORBIDDEN_PATTERNS = [r'\.bak-', r'\.zip$', r'\.DS_Store$', r'(^|/)\.git(/|$)']
 
 
