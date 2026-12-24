@@ -5,6 +5,6 @@
 	"minAppVersion": "1.4.0",
 	"description": "Select a word or sentence for a bilingual card — context-aware translation, AI explanations, natural speech — and save look-ups as linked vocabulary notes.",
 	"author": "Zhijian Wang",
-	"authorUrl": "",
+	"authorUrl": "https://github.com/wangkenny515-arch/asterisk",
 	"isDesktopOnly": false
 }

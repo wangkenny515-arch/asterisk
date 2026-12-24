@@ -45,6 +45,9 @@ fa6e9c8104dbae0a373a44933e7abc09a226ed59ca038765d4b930623cdbf33f  donate-wechat.
 
 ## 一、安装（手动安装）
 
+**下载：** 到 [GitHub Releases](https://github.com/wangkenny515-arch/asterisk/releases/latest) 下载 `asterisk-1.0.0.zip`
+（仓库首页右上角 **Releases** → 最新一版 → 附件里的 zip）。
+
 1. 解压 `asterisk-1.0.0.zip`，得到一个 `asterisk` 文件夹
 2. 把它整个放进你的仓库：
 
@@ -106,6 +109,8 @@ fa6e9c8104dbae0a373a44933e7abc09a226ed59ca038765d4b930623cdbf33f  donate-wechat.
 ---
 
 ## English quick start
+
+**Download:** grab `asterisk-1.0.0.zip` from [GitHub Releases](https://github.com/wangkenny515-arch/asterisk/releases/latest).
 
 1. Unzip so that you get `<YourVault>/.obsidian/plugins/asterisk/`, then enable **Asterisk** in
    Settings → Community plugins.
