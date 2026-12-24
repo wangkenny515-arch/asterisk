@@ -69,10 +69,10 @@ python3 refresh-donate-hash.py
 
 ```bash
 node --check main.js          # 语法
-grep -c "new Setting(" main.js  # 设置项数量（当前 49，变了要能解释原因）
+grep -c "new Setting(" main.js  # 设置项数量（当前 50，变了要能解释原因）
 ```
 
-改设置页后跑一次分栏 dump 核对归属（见 `0-Notes/Asterisk 插件-现状与交接.md`）。
+改设置页后，跑一次设置页分栏的 dump 核对每个控件归属哪个标签页（方法见项目交接文档）。
 
 ---
 

@@ -20,6 +20,10 @@
 用法：
     python3 tools/repair-source-bold.py --dry-run    # 先看会改什么
     python3 tools/repair-source-bold.py              # 真的写
+
+默认找 <vault>/0-Notes/生词本（vault 从脚本位置往上推 4 层）。
+笔记文件夹不是这个的话，用 --notes 指定：
+    python3 tools/repair-source-bold.py --notes "/path/to/your/生词本"
 """
 
 import glob
@@ -30,12 +34,23 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # HERE = <vault>/.obsidian/plugins/asterisk/tools
-# 往上 4 层才是 vault 根
+# 往上 4 层才是 vault 根（也可以直接用 --notes 指定笔记文件夹）
 VAULT = HERE
 for _ in range(4):
     VAULT = os.path.dirname(VAULT)
-assert os.path.isdir(os.path.join(VAULT, '0-Notes')), '找不到 0-Notes，路径推算错了: ' + VAULT
-NOTES = os.path.join(VAULT, '0-Notes', '生词本')
+
+def _notes_dir():
+    if '--notes' in sys.argv:
+        i = sys.argv.index('--notes')
+        if i + 1 < len(sys.argv):
+            return sys.argv[i + 1]
+    return os.path.join(VAULT, '0-Notes', '生词本')   # 默认约定（插件默认笔记文件夹）
+
+NOTES = _notes_dir()
+if not os.path.isdir(NOTES):
+    print('找不到笔记文件夹：' + NOTES)
+    print('用 --notes "/path/to/生词本" 指定它。')
+    sys.exit(2)
 
 
 # 这些词是短语里的虚词/占位，**绝不**单独当成加粗目标

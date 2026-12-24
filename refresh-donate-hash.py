@@ -148,10 +148,7 @@ def main():
     r = subprocess.run(['node', '--check', MAIN], capture_output=True, text=True)
     if r.returncode == 0:
         print('node --check 通过 ✓')
-        print('\n下一步：重新加载插件')
-        print('  obsidian vault="LearningSpace" eval code="(async()=>{await app.plugins.'
-              'disablePlugin(\'asterisk\');await new Promise(r=>setTimeout(r,900));'
-              'await app.plugins.enablePlugin(\'asterisk\')})()"')
+        print('\n下一步：重新加载插件（重启 Obsidian，或在设置里关掉再打开 Asterisk）')
     else:
         print('node --check 失败 ✗')
         print(r.stderr)
