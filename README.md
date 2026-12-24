@@ -9,6 +9,8 @@
 > **来源：** https://github.com/wangkenny515-arch/asterisk · **最新版下载：** [Releases](https://github.com/wangkenny515-arch/asterisk/releases/latest)
 >
 > 这个插件**还没上 Obsidian 社区插件市场**，安装请按下面「一、安装」。
+>
+> **许可：** [GPL-3.0](LICENSE) — 可自由使用、修改；再发布须同样开源并保留版权与作者署名。
 
 ---
 
@@ -164,3 +166,15 @@ the values above may not settle the question — so **save those two hashes some
 your phone) and compare against your own copy.
 
 **If you redistribute:** pass the zip along **unchanged**. Repacking it yourself defeats this check.
+
+---
+
+## License
+
+This project is licensed under the **GNU General Public License v3.0** — see [LICENSE](LICENSE).
+
+You are free to use, study, share and modify it. If you distribute it (or a modified version),
+you must keep it under the same license, include the source, and keep the original copyright and
+author attribution.
+
+Third-party: `dict/` is derived from ECDICT (MIT, Copyright (c) 2025 Linwei) — GPL-3.0 compatible.

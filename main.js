@@ -2,11 +2,14 @@
 
 /* ======================================================================
    Asterisk — 划词即译的英文精读插件
-   Copyright (c) 2026 Zhijian Wang. All rights reserved.
+   Copyright (c) 2026 Zhijian Wang
    原创与著作权：本文件的全部代码、结构设计、交互逻辑与文案均由作者独立创作。
 
-   本水印用于标明作品归属。它是**署名声明**，不是防拷贝技术措施：
-   清楚注明出处的前提下欢迎参考，但请勿抹去署名后当作自己的作品发布。
+   本程序按 GNU 通用公共许可证第 3 版（GPL-3.0）授权发布，见仓库根目录 LICENSE：
+   可自由使用、研究、分享和修改；再分发（含修改版）须继续以 GPL-3.0 开源，
+   保留本版权声明与作者署名。完整条款以 LICENSE 为准。
+
+   本水印用于标明作品归属，是**署名声明**，不是防拷贝技术措施。
    ====================================================================== */
 
 const { Plugin, PluginSettingTab, Setting, Notice, requestUrl, MarkdownView, Modal, Menu, Platform, TFile } = require('obsidian');
