@@ -50,8 +50,8 @@ FORBIDDEN = [
     'cache.json',
     'links.json',
 ]
-FORBIDDEN_DIRS = ['_backups', '__pycache__']
-FORBIDDEN_PATTERNS = [r'\.bak-', r'\.zip$', r'\.DS_Store$']
+FORBIDDEN_DIRS = ['_backups', '__pycache__', '.git']
+FORBIDDEN_PATTERNS = [r'\.bak-', r'\.zip$', r'\.DS_Store$', r'(^|/)\.git(/|$)']
 
 
 def version():
